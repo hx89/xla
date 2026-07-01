@@ -116,6 +116,10 @@ struct SpmdPartitionerOptions {
   // partition, so this limit bounds quadratic HLO growth.
   int64_t max_dynamic_slice_collective_broadcast_partitions = 32;
 
+  // Enables a narrow dynamic-update-slice lowering that reduces a replicated
+  // update to the dynamically selected sharded owner.
+  bool enable_dynamic_update_slice_collective_reduce = false;
+
   // Whether disable rewrite for dots that share the same
   // operand as an already rewritten windowed einsum loop.
   bool disable_ag_rewrite_for_multiple_consumers = false;
@@ -894,6 +898,8 @@ class SpmdPartitioningVisitor : public DfsHloVisitorWithDefault {
  private:
   absl::StatusOr<bool> TryDynamicSliceWithCollectiveBroadcast(
       HloInstruction* hlo);
+  absl::StatusOr<bool> TryDynamicUpdateSliceWithCollectiveReduce(
+      HloInstruction* hlo, std::vector<HloInstruction*>& new_indices);
 
   PartitionedHlo::ReshardCache reshard_cache_;
 
